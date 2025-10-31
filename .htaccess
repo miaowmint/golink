@@ -1,0 +1,33 @@
+# Enable rewrite engine
+RewriteEngine On
+
+# Avoid directory listing
+Options -Indexes
+
+# Protect sensitive extensions
+<FilesMatch "\.(db|conf)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Deny includes/ and data/
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^data/ - [F,L]
+
+# If the request is for an existing file or directory, serve it directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Admin routing
+RewriteRule ^admin(/.*)?$ admin/index.php [QSA,L]
+
+# Short code: letters/numbers only, optional trailing slash
+RewriteRule ^([a-zA-Z0-9]+)/?$ index.php [QSA,L]
+
+# Fallback to front controller
+RewriteRule ^ index.php [QSA,L]
